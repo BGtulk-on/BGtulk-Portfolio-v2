@@ -255,5 +255,86 @@ document.addEventListener("DOMContentLoaded", function () {
     drw()
 
 
+    // GSAP directional scroll-velocity curve/warp effect (experience section only)
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var curveTargets = Array.from(document.querySelectorAll(
+            "#experience_sec h2, #experience_sec .exp-wrap"
+        ))
+
+        curveTargets.forEach(function (el) {
+            el.classList.add("scroll-curve-item")
+        })
+
+        var expContainer = document.getElementById("exp-container")
+        var velProxy = { target: 0, current: 0 }
+        var isSettled = true
+
+        ScrollTrigger.create({
+            start: 0,
+            end: "max",
+            onUpdate: function (self) {
+                var clamped = gsap.utils.clamp(-1, 1, self.getVelocity() / 1800)
+                if (Math.abs(clamped) > Math.abs(velProxy.target) || Math.sign(clamped) !== Math.sign(velProxy.target)) {
+                    velProxy.target = clamped
+                }
+                if (expContainer && Math.abs(self.getVelocity()) > 120) {
+                    expContainer.classList.add("is-scrolling")
+                }
+                isSettled = false
+                gsap.to(velProxy, {
+                    target: 0,
+                    duration: 0.7,
+                    ease: "power3.out",
+                    overwrite: true
+                })
+            }
+        })
+
+        gsap.ticker.add(function () {
+            if (isSettled) return
+
+            velProxy.current += (velProxy.target - velProxy.current) * 0.16
+
+            var v = velProxy.current
+            var absV = Math.abs(v)
+            var vh = window.innerHeight || 800
+
+            if (absV < 0.001 && Math.abs(velProxy.target) < 0.001) {
+                velProxy.current = 0
+                velProxy.target = 0
+                isSettled = true
+                if (expContainer) expContainer.classList.remove("is-scrolling")
+
+                curveTargets.forEach(function (el) {
+                    gsap.set(el, {
+                        clearProps: "transform"
+                    })
+                })
+                return
+            }
+
+            var visibleTargets = []
+            for (var i = 0; i < curveTargets.length; i++) {
+                var el = curveTargets[i]
+                var rect = el.getBoundingClientRect()
+                if (rect.bottom < -220 || rect.top > vh + 220) continue
+                visibleTargets.push({ el: el, center: rect.top + rect.height * 0.5 })
+            }
+
+            for (var k = 0; k < visibleTargets.length; k++) {
+                var item = visibleTargets[k]
+                var normY = gsap.utils.clamp(-1, 1, (item.center - vh * 0.5) / (vh * 0.5))
+
+                gsap.set(item.el, {
+                    transformPerspective: 1400,
+                    rotateX: v * -10 + absV * normY * -8,
+                    skewY: v * -3,
+                    y: v * normY * -14
+                })
+            }
+        })
+    }
+
+
 
 })

@@ -23,15 +23,23 @@ body::-webkit-scrollbar {
     writing-mode: vertical-rl;
     text-orientation: sideways;
     transform: rotate(180deg) scaleX(1.5);
+    line-height: 0.75;
 }
 
 .txt-lg {
     font-size: 10rem;
-    line-height: 1;
 }
 
 .text-popp {
     color: #f16a50;
+}
+
+#experience_sec .exp-box {
+    background-clip: padding-box;
+}
+
+#exp-container.is-scrolling .exp-box {
+    pointer-events: none;
 }
 
 html,
@@ -50,6 +58,7 @@ body::-webkit-scrollbar {
     .vertical-text {
         writing-mode: horizontal-tb;
         font-size: 4rem;
+        line-height: 1;
         letter-spacing: -2px;
         transform: none;
         text-align: left;
